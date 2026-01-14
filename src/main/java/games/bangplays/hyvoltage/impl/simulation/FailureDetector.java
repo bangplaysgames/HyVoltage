@@ -118,13 +118,8 @@ public class FailureDetector {
             int totalRequested = network.getTotalCurrentRequested();
 
             if (totalOffered < totalRequested) {
-                events.add(new FailureEvent(
-                    FailureType.BROWNOUT,
-                    load.getNodeId(),
-                    load.getPosition(),
-                    "Insufficient power: " + totalOffered + "A offered, " + totalRequested + "A requested"
-                ));
-
+                // Brownout is not a component failure, it's a condition
+                // Just call the callback, don't create a failure event
                 load.onBrownout();
             }
         }

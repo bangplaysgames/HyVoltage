@@ -1,0 +1,4 @@
+# TestMod Block Translations
+test_generator.name = Test Generator
+test_wire.name = Test Wire
+test_consumer.name = Test Consumer

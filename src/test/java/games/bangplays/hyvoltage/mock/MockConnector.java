@@ -2,6 +2,7 @@ package games.bangplays.hyvoltage.mock;
 
 import games.bangplays.hyvoltage.api.electrical.BlockPos;
 import games.bangplays.hyvoltage.api.electrical.ElectricalDomain;
+import games.bangplays.hyvoltage.api.electrical.FailureType;
 import games.bangplays.hyvoltage.api.electrical.IHVConnector;
 import games.bangplays.hyvoltage.api.electrical.VoltageTier;
 
@@ -61,7 +62,7 @@ public class MockConnector implements IHVConnector {
     }
 
     @Override
-    public ElectricalDomain getElectricalDomain() {
+    public ElectricalDomain getDomain() {
         return domain;
     }
 

@@ -56,7 +56,7 @@ public class MockLoad implements IHVLoad {
     }
 
     @Override
-    public ElectricalDomain getElectricalDomain() {
+    public ElectricalDomain getDomain() {
         return domain;
     }
 

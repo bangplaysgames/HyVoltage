@@ -5,7 +5,7 @@ plugins {
 }
 
 group = findProperty("pluginGroup") as String? ?: "games.bangplays"
-version = findProperty("pluginVersion") as String? ?: "1.0.0"
+version = findProperty("pluginVersion") as String? ?: "0.1.0"
 description = findProperty("pluginDescription") as String? ?: "A unified electrical power system API for Hytale mods"
 
 repositories {
@@ -29,9 +29,9 @@ dependencies {
 
 // Configure server testing
 runHytale {
-    // TODO: Update this URL when Hytale server is available
-    // Using Paper server as placeholder for testing the runServer functionality
-    jarUrl = "https://fill-data.papermc.io/v1/objects/d5f47f6393aa647759f101f02231fa8200e5bccd36081a3ee8b6a5fd96739057/paper-1.21.10-115.jar"
+    // Use local Hytale server JAR from libs directory
+    // Can also use URLs: jarUrl = "https://example.com/hytale-server.jar"
+    jarUrl = "libs/hytale-server.jar"
 }
 
 tasks {

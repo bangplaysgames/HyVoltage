@@ -2,7 +2,6 @@ package games.bangplays.hyvoltage.event;
 
 import games.bangplays.hyvoltage.util.HVLogger;
 
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class HVEventRegistry {
 
-    private final Map<Class<?>, List<EventListener>> listeners;
+    private final Map<Class<?>, List<EventListener<?>>> listeners;
     private boolean shutdown;
 
     /**
@@ -55,7 +54,7 @@ public class HVEventRegistry {
 
         listeners.computeIfAbsent(eventClass, k -> new ArrayList<>()).add(listener);
 
-        if (HyLogger.isDebugMode()) {
+        if (HVLogger.isDebugMode()) {
             HVLogger.debug("New subscriber for " + eventClass.getSimpleName() + ": " + listener);
         }
     }
@@ -80,7 +79,7 @@ public class HVEventRegistry {
      * @return true if the listener was removed
      */
     public <T> boolean unsubscribe(Class<T> eventClass, EventListener<T> listener) {
-        List<EventListener> eventListeners = listeners.get(eventClass);
+        List<EventListener<?>> eventListeners = listeners.get(eventClass);
         if (eventListeners != null) {
             boolean removed = eventListeners.remove(listener);
             if (removed && HVLogger.isDebugMode()) {
@@ -98,13 +97,14 @@ public class HVEventRegistry {
      *
      * @param event the event to emit
      */
+    @SuppressWarnings("unchecked")
     public void emit(Object event) {
         if (shutdown) {
             HVLogger.warn("Attempted to emit event after shutdown: " + event.getClass().getSimpleName());
             return;
         }
 
-        List<EventListener> eventListeners = listeners.get(event.getClass());
+        List<EventListener<?>> eventListeners = listeners.get(event.getClass());
         if (eventListeners == null || eventListeners.isEmpty()) {
             if (HVLogger.isDebugMode()) {
                 HVLogger.debug("No listeners for event: " + event.getClass().getSimpleName());
@@ -117,9 +117,9 @@ public class HVEventRegistry {
         }
 
         // Notify all listeners
-        for (EventListener listener : eventListeners) {
+        for (EventListener<?> listener : eventListeners) {
             try {
-                listener.onEvent(event);
+                ((EventListener<Object>) listener).onEvent(event);
             } catch (Exception e) {
                 HVLogger.error("Error handling event: " + event.getClass().getSimpleName(), e);
             }
@@ -133,7 +133,7 @@ public class HVEventRegistry {
      * @return number of subscribers
      */
     public int getSubscriberCount(Class<?> eventClass) {
-        List<EventListener> eventListeners = listeners.get(eventClass);
+        List<EventListener<?>> eventListeners = listeners.get(eventClass);
         return eventListeners != null ? eventListeners.size() : 0;
     }
 

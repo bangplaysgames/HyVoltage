@@ -1,0 +1,23 @@
+{
+  "Id": "${group}:testmod",
+  "Group": "${group}",
+  "Name": "TestMod",
+  "Version": "${version}",
+  "Description": "${description}",
+  "Authors": [
+    {
+      "Name": "Banggugyangu",
+      "Email": "bangplaysgames@murnet.us",
+      "Url": "bangplays.games"
+    }
+  ],
+  "Website": "https://github.com/bangplaysgames/hyvoltage",
+  "Main": "games.bangplays.test.TestMod",
+  "IncludesAssetPack": true,
+  "ServerVersion": "*",
+  "Dependencies": {
+    "BangPlaysGames:HyVoltage": "*"
+  },
+  "OptionalDependencies": {},
+  "DisabledByDefault": false
+}

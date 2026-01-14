@@ -1,5 +1,7 @@
 package games.bangplays.hyvoltage;
 
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import games.bangplays.hyvoltage.config.HVConfigManager;
 import games.bangplays.hyvoltage.event.HVEventRegistry;
 import games.bangplays.hyvoltage.impl.component.HVComponentRegistry;
@@ -31,13 +33,13 @@ import games.bangplays.hyvoltage.util.HVLogger;
  * </ol>
  *
  * @author Banggugyangu
- * @version 1.0.0
+ * @version 0.1.0-alpha
  */
-public class HyVoltage {
+public class HyVoltage extends JavaPlugin {
 
     private static HyVoltage instance;
 
-    // Core managers (initialized in setup)
+    // Core managers (initialized early for other mods)
     private HVConfigManager configManager;
     private HVEventRegistry eventRegistry;
     private HVNetworkManager networkManager;
@@ -46,48 +48,84 @@ public class HyVoltage {
 
     /**
      * Constructor - called when plugin is loaded by Hytale.
+     *
+     * @param init the plugin initialization context provided by the server
      */
-    public HyVoltage() {
+    public HyVoltage(JavaPluginInit init) {
+        super(init);
         if (instance != null) {
             throw new IllegalStateException("HyVoltage is already initialized!");
         }
         instance = this;
+
+        // Initialize logger immediately so it's available for all other initialization
+        HVLogger.init(getLogger());
         HVLogger.info("HyVoltage plugin loaded...");
     }
 
     /**
-     * Called when plugin is enabled.
+     * Called during plugin setup phase - BEFORE other mods' setup().
      *
-     * <p>This is where we initialize all core systems and register with the game.</p>
+     * <p>This runs before start() and is where we initialize all core systems
+     * so they're available when other mods try to register their components.</p>
+     *
+     * <p>As a library plugin, we MUST initialize early to avoid issues with
+     * dependent mods trying to access our systems before they're ready.</p>
      */
-    public void onEnable() {
-        HVLogger.info("HyVoltage enabling...");
+    @Override
+    protected void setup() {
+        HVLogger.info("HyVoltage setting up...");
 
         try {
+            HVLogger.debug("Loading configuration...");
             // Load configuration
             this.configManager = new HVConfigManager();
             configManager.load();
 
             // Set debug mode from config
             HVLogger.setDebugMode(configManager.getConfig().isDebugMode());
+            HVLogger.debug("Configuration loaded, debug mode: " + configManager.getConfig().isDebugMode());
 
+            HVLogger.debug("Initializing event registry...");
             // Initialize event registry
             this.eventRegistry = new HVEventRegistry();
 
+            HVLogger.debug("Initializing network manager...");
             // Initialize network manager
             this.networkManager = new HVNetworkManager(eventRegistry);
 
+            HVLogger.debug("Initializing component registry...");
             // Initialize component registry (public API for mods)
+            // This is the primary entry point that other mods will use
             this.componentRegistry = new HVComponentRegistry(networkManager);
 
-            // Initialize tick system
-            this.tickSystem = new HVTickSystem(networkManager, eventRegistry, configManager);
-
-            HVLogger.info("HyVoltage enabled successfully!");
-            HVLogger.info("HyVoltage is ready for mods to register electrical components.");
+            HVLogger.info("HyVoltage setup complete - API ready for mod integration");
         } catch (Exception e) {
-            HVLogger.error("Failed to enable HyVoltage", e);
-            throw new RuntimeException("HyVoltage initialization failed", e);
+            HVLogger.error("Failed to setup HyVoltage", e);
+            throw new RuntimeException("HyVoltage setup failed", e);
+        }
+    }
+
+    /**
+     * Called when plugin is enabled.
+     *
+     * <p>This is where we start the tick system and begin active simulation.</p>
+     */
+    @Override
+    protected void start() {
+        HVLogger.info("HyVoltage starting...");
+
+        try {
+            HVLogger.debug("Initializing tick system...");
+            // Initialize tick system (started during start phase, not setup)
+            this.tickSystem = new HVTickSystem(networkManager, eventRegistry, configManager);
+            HVLogger.debug("Tick system initialized");
+
+            HVLogger.info("HyVoltage started successfully!");
+            HVLogger.info("Power network simulation is now active.");
+        } catch (Exception e) {
+            HVLogger.error("Failed to start HyVoltage", e);
+            throw new RuntimeException("HyVoltage start failed", e);
         }
     }
 
@@ -96,22 +134,26 @@ public class HyVoltage {
      *
      * <p>This is where we clean up all resources and shutdown systems gracefully.</p>
      */
-    public void onDisable() {
-        HVLogger.info("HyVoltage disabling...");
+    @Override
+    protected void shutdown0(boolean isReloading) {
+        HVLogger.info("HyVoltage disabling... (reloading: " + isReloading + ")");
 
         try {
             // Shutdown tick system
             if (tickSystem != null) {
+                HVLogger.debug("Shutting down tick system...");
                 tickSystem.shutdown();
             }
 
             // Shutdown network manager
             if (networkManager != null) {
+                HVLogger.debug("Shutting down network manager...");
                 networkManager.shutdown();
             }
 
             // Clear event registry
             if (eventRegistry != null) {
+                HVLogger.debug("Shutting down event registry...");
                 eventRegistry.shutdown();
             }
 
@@ -162,15 +204,15 @@ public class HyVoltage {
      *
      * <p>Usage example:</p>
      * <pre>{@code
-     * HyVoltage.getEventRegistry().subscribe(NetworkFormedEvent.class, event -> {
+     * HyVoltage.getHVEventRegistry().subscribe(NetworkFormedEvent.class, event -> {
      *     // Handle network formation
      * });
      * }</pre>
      *
-     * @return the event registry
+     * @return the HyVoltage event registry
      * @throws IllegalStateException if HyVoltage is not enabled
      */
-    public static HVEventRegistry getEventRegistry() {
+    public static HVEventRegistry getHVEventRegistry() {
         checkEnabled();
         return instance.eventRegistry;
     }
@@ -210,11 +252,11 @@ public class HyVoltage {
     }
 
     /**
-     * Check if HyVoltage is enabled.
+     * Check if HyVoltage is initialized.
      *
-     * @return true if HyVoltage is enabled
+     * @return true if HyVoltage is initialized
      */
-    public static boolean isEnabled() {
+    public static boolean isInitialized() {
         return instance != null;
     }
 

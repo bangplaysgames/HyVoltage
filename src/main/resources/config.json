@@ -1,5 +1,5 @@
 {
   "pluginName": "HyVoltage",
-  "version": "1.0.0",
-  "debugMode": false
+  "version": "0.1.0",
+  "debugMode": true
 }

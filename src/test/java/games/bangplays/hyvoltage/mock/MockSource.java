@@ -52,7 +52,7 @@ public class MockSource implements IHVSource {
     }
 
     @Override
-    public ElectricalDomain getElectricalDomain() {
+    public ElectricalDomain getDomain() {
         return domain;
     }
 

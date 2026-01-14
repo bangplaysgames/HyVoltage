@@ -27,7 +27,7 @@ public class LossCalculator {
             int allocatedCurrent = entry.getValue();
 
             // Find nearest source distance
-            int distance = findNearestSourceDistance(load, network.getSources(), graph);
+            int distance = findNearestSourceDistance(load, new ArrayList<>(network.getSources()), graph);
 
             // Apply loss
             int deliveredCurrent = HVMath.calculateDistanceLoss(

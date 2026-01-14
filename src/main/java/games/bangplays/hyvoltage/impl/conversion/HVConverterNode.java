@@ -103,13 +103,6 @@ public abstract class HVConverterNode implements IHVConverter {
     }
 
     @Override
-    public ElectricalDomain getElectricalDomain() {
-        // For converters, domain is ambiguous since we may span domains
-        // Return input domain by convention
-        return getInputDomain();
-    }
-
-    @Override
     public int getEfficiency() {
         return efficiency;
     }

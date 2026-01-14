@@ -1,18 +1,19 @@
 package games.bangplays.hyvoltage.util;
 
+import com.hypixel.hytale.logger.HytaleLogger;
+
 /**
  * Logging utility for HyVoltage.
  *
  * <p>Provides consistent logging formatting with support for debug mode toggling via configuration.</p>
  *
- * <p>This logger will automatically detect and use Hytale's logging system when available,
- * otherwise falls back to standard console output.</p>
+ * <p>This logger uses Hytale's built-in logging system for proper integration with the server.</p>
  */
 public class HVLogger {
 
     private static final String PREFIX = "[HyVoltage] ";
     private static boolean debugMode = false;
-    private static boolean hytaleLoggerAvailable = true;
+    private static HytaleLogger logger;
 
     /**
      * Set debug mode.
@@ -30,6 +31,17 @@ public class HVLogger {
      */
     public static boolean isDebugMode() {
         return debugMode;
+    }
+
+    /**
+     * Initialize the logger with the Hytale logger instance.
+     *
+     * <p>This must be called before any logging methods are used.</p>
+     *
+     * @param hytaleLogger the Hytale logger instance from the plugin
+     */
+    public static void init(HytaleLogger hytaleLogger) {
+        logger = hytaleLogger;
     }
 
     /**
@@ -82,87 +94,48 @@ public class HVLogger {
         }
     }
 
-    // ===== Internal logging methods with fallback =====
+    // ===== Internal logging methods =====
 
     private static void logInfo(String message) {
-        if (hytaleLoggerAvailable) {
-            try {
-                // Use Hytale logger if available
-                Class<?> loggerClass = Class.forName("com.hypixel.hytale.logger.HytaleLogger");
-                Object logger = loggerClass.getMethod("of", String.class).invoke(null, "HyVoltage");
-                Object api = logger.getClass().getMethod("atInfo").invoke(logger);
-                api.getClass().getMethod("log", String.class, Object[].class).invoke(api, "%s%s", new Object[]{PREFIX, message});
-                return;
-            } catch (Exception e) {
-                // Hytale logger not available, fall back to console
-                hytaleLoggerAvailable = false;
-            }
+        if (logger != null) {
+            logger.atInfo().log("%s%s", PREFIX, message);
+        } else {
+            System.out.println(PREFIX + message);
         }
-        // Fallback to console
-        System.out.println(PREFIX + message);
     }
 
     private static void logWarning(String message) {
-        if (hytaleLoggerAvailable) {
-            try {
-                Class<?> loggerClass = Class.forName("com.hypixel.hytale.logger.HytaleLogger");
-                Object logger = loggerClass.getMethod("of", String.class).invoke(null, "HyVoltage");
-                Object api = logger.getClass().getMethod("atWarning").invoke(logger);
-                api.getClass().getMethod("log", String.class, Object[].class).invoke(api, "%sWARNING: %s", new Object[]{PREFIX, message});
-                return;
-            } catch (Exception e) {
-                hytaleLoggerAvailable = false;
-            }
+        if (logger != null) {
+            logger.atWarning().log("%sWARNING: %s", PREFIX, message);
+        } else {
+            System.out.println(PREFIX + "WARNING: " + message);
         }
-        System.out.println(PREFIX + "WARNING: " + message);
     }
 
     private static void logSevere(String message) {
-        if (hytaleLoggerAvailable) {
-            try {
-                Class<?> loggerClass = Class.forName("com.hypixel.hytale.logger.HytaleLogger");
-                Object logger = loggerClass.getMethod("of", String.class).invoke(null, "HyVoltage");
-                Object api = logger.getClass().getMethod("atSevere").invoke(logger);
-                api.getClass().getMethod("log", String.class, Object[].class).invoke(api, "%sERROR: %s", new Object[]{PREFIX, message});
-                return;
-            } catch (Exception e) {
-                hytaleLoggerAvailable = false;
-            }
+        if (logger != null) {
+            logger.atSevere().log("%sERROR: %s", PREFIX, message);
+        } else {
+            System.err.println(PREFIX + "ERROR: " + message);
         }
-        System.err.println(PREFIX + "ERROR: " + message);
     }
 
     private static void logSevereWithCause(String message, Throwable throwable) {
-        if (hytaleLoggerAvailable) {
-            try {
-                Class<?> loggerClass = Class.forName("com.hypixel.hytale.logger.HytaleLogger");
-                Object logger = loggerClass.getMethod("of", String.class).invoke(null, "HyVoltage");
-                Object api = logger.getClass().getMethod("atSevere").invoke(logger);
-                Object apiWithCause = api.getClass().getMethod("withCause", Throwable.class).invoke(api, throwable);
-                apiWithCause.getClass().getMethod("log", String.class, Object[].class).invoke(apiWithCause, "%sERROR: %s", new Object[]{PREFIX, message});
-                return;
-            } catch (Exception e) {
-                hytaleLoggerAvailable = false;
+        if (logger != null) {
+            logger.atSevere().withCause(throwable).log("%sERROR: %s", PREFIX, message);
+        } else {
+            System.err.println(PREFIX + "ERROR: " + message);
+            if (throwable != null) {
+                throwable.printStackTrace(System.err);
             }
-        }
-        System.err.println(PREFIX + "ERROR: " + message);
-        if (throwable != null) {
-            throwable.printStackTrace(System.err);
         }
     }
 
     private static void logFine(String message) {
-        if (hytaleLoggerAvailable) {
-            try {
-                Class<?> loggerClass = Class.forName("com.hypixel.hytale.logger.HytaleLogger");
-                Object logger = loggerClass.getMethod("of", String.class).invoke(null, "HyVoltage");
-                Object api = logger.getClass().getMethod("atFine").invoke(logger);
-                api.getClass().getMethod("log", String.class, Object[].class).invoke(api, "%sDEBUG: %s", new Object[]{PREFIX, message});
-                return;
-            } catch (Exception e) {
-                hytaleLoggerAvailable = false;
-            }
+        if (logger != null) {
+            logger.atFine().log("%sDEBUG: %s", PREFIX, message);
+        } else {
+            System.out.println(PREFIX + "DEBUG: " + message);
         }
-        System.out.println(PREFIX + "DEBUG: " + message);
     }
 }

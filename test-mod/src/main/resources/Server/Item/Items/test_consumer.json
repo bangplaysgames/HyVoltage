@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "server.test_consumer.name"
+  },
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/test_consumer.png",
+  "Categories": [
+    "Blocks.Misc"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Set": "Test_Consumer",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Cube",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "test_consumer"
+      }
+    },
+    "BlockParticleSetId": "Stone",
+    "Textures": [
+      {
+        "All": "BlockTextures/test_consumer.png"
+      }
+    ],
+    "ParticleColor": "#0066ff",
+    "BlockSoundSetId": "Metal",
+    "BlockBreakingDecalId": "Breaking_Decals_Rock"
+  },
+  "ResourceTypes": [
+    {
+      "Id": "Block"
+    }
+  ]
+}

@@ -2,6 +2,11 @@ package games.bangplays.hyvoltage.simulation;
 
 import games.bangplays.hyvoltage.api.electrical.BlockPos;
 import games.bangplays.hyvoltage.api.electrical.ElectricalDomain;
+import games.bangplays.hyvoltage.api.electrical.IHVConnector;
+import games.bangplays.hyvoltage.api.electrical.IHVLoad;
+import games.bangplays.hyvoltage.api.electrical.IHVNode;
+import games.bangplays.hyvoltage.api.electrical.IHVSource;
+import games.bangplays.hyvoltage.api.electrical.IHVStorage;
 import games.bangplays.hyvoltage.api.electrical.VoltageTier;
 import games.bangplays.hyvoltage.api.network.IHVNetwork;
 import games.bangplays.hyvoltage.impl.simulation.PowerAllocator;
@@ -9,6 +14,7 @@ import games.bangplays.hyvoltage.mock.MockLoad;
 import games.bangplays.hyvoltage.mock.MockSource;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -55,7 +61,7 @@ public class PowerAllocatorTest {
         assert result.isFullySatisfied() : "Should be fully satisfied";
         assert result.getAllocations().size() == 2 : "Should allocate to 2 loads";
 
-        for (Map.Entry<games.bangplays.hyvoltage.api.electrical.IHVLoad, Integer> entry : result.getAllocations().entrySet()) {
+        for (Map.Entry<IHVLoad, Integer> entry : result.getAllocations().entrySet()) {
             MockLoad load = (MockLoad) entry.getKey();
             int allocated = entry.getValue();
             assert allocated == load.getRequestedCurrent() :
@@ -168,15 +174,15 @@ public class PowerAllocatorTest {
      * Simple test network implementation.
      */
     private static class TestNetwork implements IHVNetwork {
-        private final List<games.bangplays.hyvoltage.api.electrical.IHVSource> sources = new ArrayList<>();
-        private final List<games.bangplays.hyvoltage.api.electrical.IHVLoad> loads = new ArrayList<>();
+        private final List<IHVSource> sources = new ArrayList<>();
+        private final List<IHVLoad> loads = new ArrayList<>();
         private final UUID networkId = UUID.randomUUID();
 
-        public void addSource(games.bangplays.hyvoltage.api.electrical.IHVSource source) {
+        public void addSource(IHVSource source) {
             sources.add(source);
         }
 
-        public void addLoad(games.bangplays.hyvoltage.api.electrical.IHVLoad load) {
+        public void addLoad(IHVLoad load) {
             loads.add(load);
         }
 
@@ -191,28 +197,57 @@ public class PowerAllocatorTest {
         }
 
         @Override
-        public ElectricalDomain getElectricalDomain() {
+        public ElectricalDomain getDomain() {
             return ElectricalDomain.DC;
         }
 
         @Override
-        public List<games.bangplays.hyvoltage.api.electrical.IHVSource> getSources() {
+        public Collection<IHVNode> getNodes() {
+            List<IHVNode> nodes = new ArrayList<>();
+            nodes.addAll(sources);
+            nodes.addAll(loads);
+            return nodes;
+        }
+
+        @Override
+        public Collection<IHVConnector> getConnectors() {
+            return new ArrayList<>();
+        }
+
+        @Override
+        public Collection<IHVSource> getSources() {
             return sources;
         }
 
         @Override
-        public List<games.bangplays.hyvoltage.api.electrical.IHVLoad> getLoads() {
+        public Collection<IHVLoad> getLoads() {
             return loads;
         }
 
         @Override
-        public List<games.bangplays.hyvoltage.api.electrical.IHVConnector> getConnectors() {
+        public Collection<IHVStorage> getStorage() {
             return new ArrayList<>();
         }
 
         @Override
-        public List<games.bangplays.hyvoltage.api.electrical.IHVStorage> getStorage() {
-            return new ArrayList<>();
+        public int getTotalCurrentOffered() {
+            return sources.stream()
+                .filter(s -> s.isActive())
+                .mapToInt(IHVSource::getOfferedCurrent)
+                .sum();
+        }
+
+        @Override
+        public int getTotalCurrentRequested() {
+            return loads.stream()
+                .filter(l -> l.isActive())
+                .mapToInt(IHVLoad::getRequestedCurrent)
+                .sum();
+        }
+
+        @Override
+        public int getNetworkVoltage() {
+            return VoltageTier.LV.getNominalVoltage();
         }
 
         @Override
@@ -221,8 +256,8 @@ public class PowerAllocatorTest {
         }
 
         @Override
-        public int getCurrentVoltage() {
-            return VoltageTier.LV.getNominalVoltage();
+        public boolean containsPosition(BlockPos position) {
+            return false;
         }
     }
 }

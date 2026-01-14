@@ -10,12 +10,16 @@ import java.security.MessageDigest
 
 /**
  * Custom Gradle plugin for automated Hytale server testing.
- * 
+ *
  * Usage:
  *   runHytale {
  *       jarUrl = "https://example.com/hytale-server.jar"
+ *       // OR use local file:
+ *       jarUrl = "file:///path/to/hytale-server.jar"
+ *       // OR just the path:
+ *       jarUrl = "libs/hytale-server.jar"
  *   }
- *   
+ *
  *   ./gradlew runServer
  */
 open class RunHytalePlugin : Plugin<Project> {
@@ -25,7 +29,7 @@ open class RunHytalePlugin : Plugin<Project> {
 
         // Register the runServer task
         val runTask: TaskProvider<RunServerTask> = project.tasks.register(
-            "runServer", 
+            "runServer",
             RunServerTask::class.java
         ) {
             jarUrl.set(extension.jarUrl)
@@ -64,40 +68,11 @@ open class RunServerTask : DefaultTask() {
         val pluginsDir = File(runDir, "plugins").apply { mkdirs() }
         val jarFile = File(runDir, "server.jar")
 
-        // Cache directory for downloaded server JARs
-        val cacheDir = File(
-            project.layout.buildDirectory.asFile.get(), 
-            "hytale-cache"
-        ).apply { mkdirs() }
-
-        // Compute hash of URL for caching
-        val urlHash = MessageDigest.getInstance("SHA-256")
-            .digest(jarUrl.get().toByteArray())
-            .joinToString("") { "%02x".format(it) }
-        val cachedJar = File(cacheDir, "$urlHash.jar")
-
-        // Download server JAR if not cached
-        if (!cachedJar.exists()) {
-            println("Downloading Hytale server from ${jarUrl.get()}")
-            try {
-                URI.create(jarUrl.get()).toURL().openStream().use { input ->
-                    cachedJar.outputStream().use { output ->
-                        input.copyTo(output)
-                    }
-                }
-                println("Server JAR downloaded and cached")
-            } catch (e: Exception) {
-                println("ERROR: Failed to download server JAR")
-                println("Make sure the jarUrl in build.gradle.kts is correct")
-                println("Error: ${e.message}")
-                return
-            }
-        } else {
-            println("Using cached server JAR")
-        }
+        val serverJar = resolveServerJar()
 
         // Copy server JAR to run directory
-        cachedJar.copyTo(jarFile, overwrite = true)
+        serverJar.copyTo(jarFile, overwrite = true)
+        println("Using server JAR: ${serverJar.absolutePath}")
 
         // Copy plugin JAR to plugins folder
         project.tasks.findByName("shadowJar")?.outputs?.files?.firstOrNull()?.let { shadowJar ->
@@ -114,17 +89,18 @@ open class RunServerTask : DefaultTask() {
         // Check if debug mode is enabled
         val debugMode = project.hasProperty("debug")
         val javaArgs = mutableListOf<String>()
-        
+
         if (debugMode) {
             javaArgs.add("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005")
             println("Debug mode enabled. Connect debugger to port 5005")
         }
-        
+
         javaArgs.addAll(listOf("-jar", jarFile.name))
 
         // Start the server process
         val process = ProcessBuilder("java", *javaArgs.toTypedArray())
             .directory(runDir)
+            .inheritIO()
             .start()
 
         // Handle graceful shutdown
@@ -135,32 +111,67 @@ open class RunServerTask : DefaultTask() {
             }
         }
 
-        // Forward stdout to console
-        Thread {
-            process.inputStream.bufferedReader().useLines { lines ->
-                lines.forEach { println(it) }
-            }
-        }.start()
-
-        // Forward stderr to console
-        Thread {
-            process.errorStream.bufferedReader().useLines { lines ->
-                lines.forEach { System.err.println(it) }
-            }
-        }.start()
-
-        // Forward stdin to server (for commands)
-        Thread {
-            System.`in`.bufferedReader().useLines { lines ->
-                lines.forEach {
-                    process.outputStream.write((it + "\n").toByteArray())
-                    process.outputStream.flush()
-                }
-            }
-        }.start()
-
         // Wait for server to exit
         val exitCode = process.waitFor()
         println("Server exited with code $exitCode")
+    }
+
+    /**
+     * Resolve the server JAR from URL or local file path.
+     */
+    private fun resolveServerJar(): File {
+        val url = jarUrl.get()
+
+        // Check if it's a local file path
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            val localFile = if (url.startsWith("file://")) {
+                // Remove file:// prefix if present
+                File(url.substring(7))
+            } else {
+                // Relative to project directory
+                File(project.projectDir, url)
+            }
+
+            if (localFile.exists()) {
+                println("Using local server JAR: ${localFile.absolutePath}")
+                return localFile
+            } else {
+                throw RuntimeException("Local server JAR not found: ${localFile.absolutePath}")
+            }
+        }
+
+        // It's a URL, download it
+        val cacheDir = File(
+            project.layout.buildDirectory.asFile.get(),
+            "hytale-cache"
+        ).apply { mkdirs() }
+
+        // Compute hash of URL for caching
+        val urlHash = MessageDigest.getInstance("SHA-256")
+            .digest(url.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val cachedJar = File(cacheDir, "$urlHash.jar")
+
+        // Download server JAR if not cached
+        if (!cachedJar.exists()) {
+            println("Downloading Hytale server from $url")
+            try {
+                URI.create(url).toURL().openStream().use { input ->
+                    cachedJar.outputStream().use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                println("Server JAR downloaded and cached")
+            } catch (e: Exception) {
+                println("ERROR: Failed to download server JAR")
+                println("Make sure the jarUrl in build.gradle.kts is correct")
+                println("Error: ${e.message}")
+                throw RuntimeException("Failed to download server JAR", e)
+            }
+        } else {
+            println("Using cached server JAR")
+        }
+
+        return cachedJar
     }
 }

@@ -1,0 +1,38 @@
+{
+  "TranslationProperties": {
+    "Name": "server.test_wire.name"
+  },
+  "MaxStack": 64,
+  "Icon": "Icons/ItemsGenerated/test_wire.png",
+  "Categories": [
+    "Blocks.Misc"
+  ],
+  "PlayerAnimationsId": "Block",
+  "Set": "Test_Wire",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Cube",
+    "Group": "Metal",
+    "Flags": {},
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks",
+        "ItemId": "test_wire"
+      }
+    },
+    "BlockParticleSetId": "Stone",
+    "Textures": [
+      {
+        "All": "BlockTextures/test_wire.png"
+      }
+    ],
+    "ParticleColor": "#cccccc",
+    "BlockSoundSetId": "Metal",
+    "BlockBreakingDecalId": "Breaking_Decals_Rock"
+  },
+  "ResourceTypes": [
+    {
+      "Id": "Block"
+    }
+  ]
+}
