@@ -58,3 +58,7 @@ desktop.ini
 
 *.claude/
 HyVoltage_PRD.md
+.gitignore
+*ServerJarExtract/
+docs/
+libs/

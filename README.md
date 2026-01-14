@@ -1,17 +1,62 @@
-# Hytale Plugin Template
+# HyVoltage
 
-A minimal, ready-to-use template for creating Hytale plugins with modern build tools and automated testing.
+A comprehensive electrical power system library for Hytale mods.
 
-> **✨ Builds immediately without any changes!** Clone and run `./gradlew shadowJar` to get a working plugin JAR.
+[![Version](https://img.shields.io/badge/version-0.1.0--alpha-orange)](https://github.com/bangplaysgames/hyvoltage)
+[![Java](https://img.shields.io/badge/Java-25-red)](https://openjdk.org/projects/jdk/25/)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+## Overview
+
+HyVoltage is a **library plugin** for Hytale that provides a unified electrical power system framework. It handles the complex simulation and networking logic, allowing mods to focus on creating generators, machines, cables, and batteries.
+
+### What HyVoltage Provides
+
+✅ **Power Simulation** - Proportional allocation, distance loss, failure detection
+✅ **Network Topology** - Automatic graph-based power network management
+✅ **Voltage Tiers** - 5 tiers (LV, MV, HV, EHV, TX AC) with realistic behaviors
+✅ **Event System** - Comprehensive events for network changes and failures
+✅ **Conversion Devices** - DC-DC converters, inverters, and rectifiers
+✅ **Thread-Safe** - All implementations are concurrent and performant
+
+### What Mods Create
+
+- Blocks and items (generators, machines, cables, batteries)
+- Visual effects and UI
+- Gameplay mechanics and recipes
+- Mod-specific configuration
+
+---
 
 ## Features
 
-✅ **Modern Build System** - Gradle with Kotlin DSL  
-✅ **Automated Testing** - Custom Gradle plugin for one-command server testing  
-✅ **Java 25** - Latest Java features  
-✅ **ShadowJar** - Automatic dependency bundling  
-✅ **CI/CD Ready** - GitHub Actions workflow included  
-✅ **Minimal Structure** - Only essential files, write your own code  
+### Power System
+
+- **Voltage Tiers**: LV (48V), MV (240V), HV (480V), EHV (4,160V), TX (11,000V AC)
+- **Distance Loss**: 1 HyAmp lost per 10 blocks for lossy tiers (all except TX)
+- **Proportional Allocation**: When supply < demand, power is distributed proportionally
+- **Failure Detection**: Overvoltage, overcurrent, brownout, and component burnout
+
+### Network Management
+
+- **Automatic Topology**: Graph-based connected component detection
+- **Dynamic Merging**: Networks merge when cables connect
+- **Network Splitting**: Networks split when connections break
+- **Event Notifications**: Real-time events for all topology changes
+
+### Conversion Devices
+
+- **DC-DC Converters**: Step up/down between DC voltage tiers
+- **Inverters**: Convert DC to AC for TX transmission
+- **Rectifiers**: Convert AC from TX to DC for distribution
+- **Thermal Simulation**: Temperature tracking with configurable failure thresholds
+
+### Failure Mechanics
+
+- **Configurable**: Enable/disable failures per component
+- **Multiple Types**: Overvoltage, overcurrent, brownout, burnout
+- **Customizable**: Mods can implement custom failure logic
+- **Debug-Friendly**: Disable failures for testing/creative mode
 
 ---
 
@@ -19,319 +64,225 @@ A minimal, ready-to-use template for creating Hytale plugins with modern build t
 
 ### Prerequisites
 
-- **Java 25 JDK** - [Download here](https://www.oracle.com/java/technologies/downloads/)
-- **IntelliJ IDEA** - [Download here](https://www.jetbrains.com/idea/download/) (Community Edition is fine)
-- **Git** - [Download here](https://git-scm.com/)
+- Java 25 JDK
+- Hytale Server JAR (for testing)
+- Gradle 8.0+
 
-### 1. Clone or Download
+### Installation
 
-```bash
-git clone https://github.com/yourusername/hytale-plugin-template.git
-cd hytale-plugin-template
-```
-
-**The template builds immediately without any changes!**  
-You can customize it later when you're ready to develop your plugin.
-
-### 2. Build Immediately (No Changes Needed!)
-
-The template works out-of-the-box:
-
-```bash
-# Windows
-gradlew.bat shadowJar
-
-# Linux/Mac
-./gradlew shadowJar
-```
-
-Your plugin JAR will be in: `build/libs/TemplatePlugin-1.0.0.jar`
-
-### 3. Customize Your Plugin (Optional)
-
-When ready to customize, edit these files:
-
-**`settings.gradle.kts`:**
-```kotlin
-rootProject.name = "your-plugin-name"
-```
-
-**`gradle.properties`:**
-```properties
-pluginGroup=com.yourname
-pluginVersion=1.0.0
-pluginDescription=Your plugin description
-```
-
-**`src/main/resources/manifest.json`:**
-```json
-{
-  "Group": "YourName",
-  "Name": "YourPluginName",
-  "Main": "com.yourname.yourplugin.YourPlugin"
-}
-```
-
-**Rename the main plugin class:**
-- Rename `src/main/java/com/example/templateplugin/TemplatePlugin.java`
-- Update package name to match your `pluginGroup`
-
-### 4. Build Your Plugin
-
-```bash
-# Windows
-gradlew.bat shadowJar
-
-# Linux/Mac
-./gradlew shadowJar
-```
-
-Your plugin JAR will be in: `build/libs/YourPluginName-1.0.0.jar`
-
-### 5. Implement Your Plugin
-
-Write your plugin code in `src/main/java/`:
-- Commands
-- Event listeners
-- Services
-- Storage
-- Utilities
-
-See our [documentation](../Documentation/) for examples and patterns.
-
-### 6. Test Your Plugin (Automated!)
-
-```bash
-# Windows
-gradlew.bat runServer
-
-# Linux/Mac
-./gradlew runServer
-```
-
-This will:
-1. Download the Hytale server (cached for future runs)
-2. Build your plugin
-3. Copy it to the server's plugins folder
-4. Start the server with interactive console
-
----
-
-## Project Structure
-
-```
-TemplatePlugin/
-├── .github/workflows/
-│   └── build.yml                    # CI/CD workflow
-├── buildSrc/
-│   ├── build.gradle.kts             # Custom plugin configuration
-│   └── src/main/kotlin/
-│       └── RunHytalePlugin.kt       # Automated server testing
-├── src/main/
-│   ├── java/com/example/templateplugin/
-│   │   └── TemplatePlugin.java      # Minimal main class (example)
-│   └── resources/
-│       └── manifest.json            # Plugin metadata
-├── .gitignore                       # Git ignore rules
-├── build.gradle.kts                 # Build configuration
-├── gradle.properties                # Project properties
-├── settings.gradle.kts              # Project settings
-├── LICENSE                          # MIT License
-└── README.md                        # This file
-```
-
-**Note:** This is a minimal template. Create your own folder structure:
-- `commands/` - For command implementations
-- `listeners/` - For event listeners
-- `services/` - For business logic
-- `storage/` - For data persistence
-- `utils/` - For utility classes
-- `config/` - For configuration management
-
----
-
-## Development Workflow
-
-### Building
-
-```bash
-# Compile only
-./gradlew compileJava
-
-# Build plugin JAR
-./gradlew shadowJar
-
-# Clean and rebuild
-./gradlew clean shadowJar
-```
-
-### Testing
-
-```bash
-# Run server with your plugin
-./gradlew runServer
-
-# Run unit tests
-./gradlew test
-
-# Clean test server
-rm -rf run/
-```
-
-### Debugging
-
-```bash
-# Run server in debug mode
-./gradlew runServer -Pdebug
-
-# Then connect your IDE debugger to localhost:5005
-```
-
----
-
-## Customization
-
-### Adding Dependencies
-
-Edit `build.gradle.kts`:
+1. **Add HyVoltage as a dependency** in your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    // Hytale API (provided by server)
-    compileOnly(files("libs/hytale-server.jar"))
-    
-    // Your dependencies (will be bundled)
-    implementation("com.google.code.gson:gson:2.10.1")
-    
-    // Test dependencies
-    testImplementation("org.junit.jupiter:junit-jupiter:5.10.0")
+    compileOnly(files("libs/hyvoltage-0.1.0-alpha.jar"))
 }
 ```
 
-### Configuring Server Testing
+2. **Implement the electrical interfaces** for your components:
 
-**Run Hytale Server** - A Gradle plugin to download and run a Hytale server for development and testing purposes. The server files will be located in the `run/` directory of the project. Before starting the server it will compile (shadowJar task) and copy the plugin jar to the server's `plugins/` folder.
+```java
+// A simple generator
+public class MyGenerator implements IHVSource {
+    private final UUID nodeId = UUID.randomUUID();
+    private final BlockPos position;
+    private final VoltageTier tier = VoltageTier.LV;
+    private final int offeredCurrent = 100; // 100 HyAmps
 
-**Usage:**
+    public MyGenerator(BlockPos pos) {
+        this.position = pos;
+    }
 
-Edit `build.gradle.kts`:
+    @Override
+    public UUID getNodeId() {
+        return nodeId;
+    }
 
-```kotlin
-runHytale {
-    jarUrl = "url to hytale server jar"
+    @Override
+    public BlockPos getPosition() {
+        return position;
+    }
+
+    @Override
+    public int getOfferedCurrent() {
+        return offeredCurrent;
+    }
+
+    // Implement other interface methods...
 }
 ```
 
-Run the server with:
+3. **Register your components** with the network manager:
+
+```java
+HyVoltage.getNetworkManager().registerNode(myGenerator);
+```
+
+4. **Subscribe to events** for network changes:
+
+```java
+HyVoltage.getEventRegistry().subscribe(NetworkFormedEvent.class, event -> {
+    HVLogger.info("New network formed: " + event.getNetworkId());
+});
+```
+
+---
+
+## API Overview
+
+### Core Interfaces
+
+| Interface | Purpose |
+|-----------|---------|
+| `IHVNode` | Base interface for all electrical components |
+| `IHVSource` | Generators and power sources |
+| `IHVLoad` | Machines and power consumers |
+| `IHVStorage` | Batteries and energy storage |
+| `IHVConnector` | Cables and wire connections |
+| `IHVConverter` | Power conversion devices |
+
+### Event Types
+
+| Event | When It Fires |
+|-------|---------------|
+| `NetworkFormedEvent` | New power network created |
+| `NetworkMergedEvent` | Multiple networks merged |
+| `NetworkSplitEvent` | Network split into pieces |
+| `OvervoltageEvent` | Connector voltage exceeded |
+| `OvercurrentEvent` | Connector current exceeded |
+| `ComponentFailureEvent` | Component burned out |
+| `BrownoutEvent` | Load receiving insufficient power |
+
+---
+
+## Example Use Cases
+
+### Creating a Generator
+
+```java
+public class CoalGenerator implements IHVSource {
+    private int fuelTicks = 0;
+    private final BlockPos position;
+
+    public CoalGenerator(BlockPos pos) {
+        this.position = pos;
+    }
+
+    @Override
+    public int getOfferedCurrent() {
+        return fuelTicks > 0 ? 200 : 0; // 200 HyAmps when fueled
+    }
+
+    @Override
+    public void onCurrentAccepted(int accepted) {
+        // Track power output for UI/fuel calculation
+    }
+
+    // Implement other interface methods...
+}
+```
+
+### Creating a Machine
+
+```java
+public class ElectricFurnace implements IHVLoad {
+    private final BlockPos position;
+    private int progress = 0;
+
+    @Override
+    public int getRequestedCurrent() {
+        return 50; // Needs 50 HyAmps to operate
+    }
+
+    @Override
+    public void onCurrentReceived(int current) {
+        if (current >= 50) {
+            progress++; // Operating at full power
+        }
+    }
+
+    @Override
+    public void onBrownout() {
+        // Slow down or pause operation
+    }
+
+    // Implement other interface methods...
+}
+```
+
+### Creating a Cable
+
+```java
+public class CopperCable implements IHVConnector {
+    private final BlockPos position;
+    private final List<BlockPos> connections;
+
+    @Override
+    public int getMaxCurrent() {
+        return 100; // Can carry 100 HyAmps
+    }
+
+    @Override
+    public int getMaxVoltage() {
+        return VoltageTier.LV.getNominalVoltage();
+    }
+
+    @Override
+    public void onFailure(FailureType type) {
+        // Replace with burnt cable, spawn particles, etc.
+    }
+
+    // Implement other interface methods...
+}
+```
+
+---
+
+## Configuration
+
+HyVoltage uses minimal configuration. Most behavior is API-driven:
+
+```json
+{
+  "debugMode": false
+}
+```
+
+Mods should create their own configs and call HyVoltage's API based on those settings.
+
+---
+
+## Building from Source
 
 ```bash
-# Windows
-gradlew.bat runServer
+# Clone the repository
+git clone https://github.com/bangplaysgames/hyvoltage.git
+cd hyvoltage
 
-# Linux/Mac
+# Build the plugin JAR
+./gradlew shadowJar
+
+# Output: build/libs/HyVoltage-0.1.0-alpha.jar
+```
+
+---
+
+## Testing
+
+```bash
+# Run unit tests
+./gradlew test
+
+# Run server with plugin
 ./gradlew runServer
 ```
-
-**Features:**
-- ✅ Automatic server JAR download and caching
-- ✅ Compiles and deploys your plugin automatically
-- ✅ Starts server with interactive console
-- ✅ One-command workflow: `./gradlew runServer`
-- ✅ Server files in `run/` directory (gitignored)
-
-### Implementing Your Plugin
-
-**Recommended folder structure:**
-```
-src/main/java/com/yourname/yourplugin/
-├── YourPlugin.java          # Main class
-├── commands/                # Commands
-├── listeners/               # Event listeners
-├── services/                # Business logic
-├── storage/                 # Data persistence
-├── config/                  # Configuration
-└── utils/                   # Utilities
-```
-
-**See our documentation for examples:**
-- [Getting Started with Plugins](../Documentation/07-getting-started-with-plugins.md)
-- [Advanced Plugin Patterns](../Documentation/12-advanced-plugin-patterns.md)
-- [Common Plugin Features](../Documentation/14-common-plugin-features.md)
-
----
-
-## CI/CD
-
-This template includes a GitHub Actions workflow that:
-
-1. ✅ Builds your plugin on every push
-2. ✅ Runs tests
-3. ✅ Uploads artifacts
-4. ✅ Creates releases (when you tag)
-
-### Creating a Release
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-GitHub Actions will automatically build and create a release with your plugin JAR.
-
----
-
-## Best Practices
-
-### ✅ DO:
-
-- Use the Service-Storage pattern for data management
-- Write unit tests for your business logic
-- Use structured logging (not `System.out.println`)
-- Handle errors gracefully
-- Document your public API
-- Version your releases semantically (1.0.0, 1.1.0, etc.)
-
-### ❌ DON'T:
-
-- Hardcode configuration values
-- Block the main thread with heavy operations
-- Ignore exceptions
-- Use deprecated APIs
-- Commit sensitive data (API keys, passwords)
-
----
-
-## Troubleshooting
-
-### Build Fails
-
-```bash
-# Clean and rebuild
-./gradlew clean build --refresh-dependencies
-```
-
-### Server Won't Start
-
-1. Check that `jarUrl` in `build.gradle.kts` is correct
-2. Verify Java 25 is installed: `java -version`
-3. Check logs in `run/logs/`
-
-### Plugin Not Loading
-
-1. Verify `manifest.json` has correct `Main` class
-2. Check server logs for errors
-3. Ensure all dependencies are bundled in JAR
 
 ---
 
 ## Documentation
 
-For detailed guides on plugin development, see:
-
-- [Hytale Modding Documentation](https://github.com/yourusername/hytale-modding/tree/main/Documentation)
-- [Getting Started with Plugins](../Documentation/07-getting-started-with-plugins.md)
-- [Advanced Plugin Patterns](../Documentation/12-advanced-plugin-patterns.md)
-- [Common Plugin Features](../Documentation/14-common-plugin-features.md)
+- [PRD](docs/HyVoltage_PRD.md) - Product Requirements Document
+- [Implementation Master Plan](docs/IMPLEMENTATION_MASTER_PLAN.md) - Development phases
+- [API Javadoc](coming soon) - Full API documentation
 
 ---
 
@@ -348,24 +299,23 @@ Contributions are welcome! Please:
 
 ## License
 
-This template is released under the MIT License. You are free to use it for any purpose.
-
----
-
-## Support
-
-- **Issues:** [GitHub Issues](https://github.com/yourusername/hytale-plugin-template/issues)
-- **Documentation:** [Hytale Modding Docs](https://github.com/yourusername/hytale-modding)
-- **Community:** Join the Hytale modding community
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## Credits
 
-Created by the Hytale modding community.
-
-Based on best practices from production Hytale plugins.
+- **Developed by**: BangPlaysGames
+- **Website**: [bangplays.games](https://bangplays.games)
+- **GitHub**: [github.com/bangplaysgames/hyvoltage](https://github.com/bangplaysgames/hyvoltage)
 
 ---
 
-**Happy Modding! 🎮**
+## Support
+
+- **Issues**: [GitHub Issues](https://github.com/bangplaysgames/hyvoltage/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/bangplaysgames/hyvoltage/discussions)
+
+---
+
+**Note**: HyVoltage is a framework/library, not a full tech mod. It provides the API and simulation system that other mods use to create electrical components.
