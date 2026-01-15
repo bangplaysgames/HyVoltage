@@ -278,14 +278,6 @@ cd hyvoltage
 
 ---
 
-## Documentation
-
-- [PRD](docs/HyVoltage_PRD.md) - Product Requirements Document
-- [Implementation Master Plan](docs/IMPLEMENTATION_MASTER_PLAN.md) - Development phases
-- [API Javadoc](coming soon) - Full API documentation
-
----
-
 ## Contributing
 
 Contributions are welcome! Please:
